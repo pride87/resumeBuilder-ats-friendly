@@ -1,0 +1,1901 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Harvard ATS Resume Builder</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #e9e9e9;
+            color: #111;
+        }
+
+        /* =========================
+           APP
+        ========================= */
+
+        .app {
+            display: grid;
+            grid-template-columns: 390px 1fr;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           EDITOR
+        ========================= */
+
+        .editor {
+            background: #ffffff;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-right: 1px solid #ccc;
+        }
+
+        .editor-header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .editor-header p {
+            color: #666;
+            font-size: 13px;
+            margin-top: 5px;
+            margin-bottom: 25px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 2px solid #111;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+        }
+
+        .field {
+            margin-bottom: 11px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #c9c9c9;
+            border-radius: 4px;
+            padding: 9px;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+        }
+
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #111;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 13px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 10px;
+            background: #eeeeee;
+            color: #111;
+        }
+
+        .remove-button {
+            padding: 7px 10px;
+            background: #ffe3e3;
+            color: #a00;
+            margin-top: 3px;
+        }
+
+        .generate-button {
+            width: 100%;
+            padding: 13px;
+            background: #111;
+            color: #fff;
+            margin-top: 5px;
+        }
+
+        .print-button {
+            width: 100%;
+            padding: 13px;
+            background: #444;
+            color: white;
+            margin-top: 8px;
+        }
+
+        /* =========================
+           PREVIEW
+        ========================= */
+
+        .preview {
+            padding: 30px;
+            overflow: auto;
+        }
+
+        .preview-label {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        /* A4 */
+        .resume {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            margin: auto;
+            padding: 17mm 18mm;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, .12);
+        }
+
+        /* =========================
+           RESUME HEADER
+        ========================= */
+
+        .resume-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .name {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+        }
+
+        .job-title {
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .contact {
+            font-size: 9px;
+            margin-top: 6px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        /* =========================
+           RESUME SECTIONS
+        ========================= */
+
+        .resume-section {
+            margin-top: 13px;
+        }
+
+        .resume-section h2 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            border-bottom: 1px solid #111;
+            padding-bottom: 3px;
+            margin: 0 0 7px;
+        }
+
+        .summary {
+            font-size: 9.5px;
+            line-height: 1.48;
+            text-align: justify;
+        }
+
+        .resume-item {
+            margin-bottom: 8px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .item-title {
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .item-date {
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        .item-subtitle {
+            font-size: 9px;
+            margin-top: 1px;
+        }
+
+        .item-text {
+            font-size: 9px;
+            line-height: 1.45;
+            margin-top: 3px;
+        }
+
+        .item-text ul {
+            margin: 2px 0 0;
+            padding-left: 16px;
+        }
+
+        .item-text li {
+            margin-bottom: 2px;
+        }
+
+        .skills {
+            font-size: 9px;
+            line-height: 1.55;
+        }
+
+        .skill-row {
+            margin-bottom: 2px;
+        }
+
+        .skill-label {
+            font-weight: bold;
+        }
+
+        /* =========================
+           HIDDEN EMPTY SECTIONS
+        ========================= */
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1050px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .editor {
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #ccc;
+            }
+
+            .preview {
+                overflow-x: auto;
+            }
+        }
+
+        /* =========================
+           PRINT
+        ========================= */
+
+        @media print {
+
+            body {
+                background: white;
+            }
+
+            .editor,
+            .preview-label {
+                display: none !important;
+            }
+
+            .app {
+                display: block;
+            }
+
+            .preview {
+                padding: 0;
+            }
+
+            .resume {
+                width: 210mm;
+                min-height: 297mm;
+                padding: 17mm 18mm;
+                margin: 0;
+                box-shadow: none;
+            }
+
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =====================================================
+         EDITOR
+    ====================================================== -->
+
+    <aside class="editor">
+
+        <div class="editor-header">
+            <h1>Resume Builder</h1>
+            <p>Harvard-style ATS-friendly resume</p>
+        </div>
+
+
+        <!-- ================= PERSONAL ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Personal Information
+            </div>
+
+            <div class="field">
+                <label>Full Name</label>
+                <input id="name" value="Abhishek">
+            </div>
+
+            <div class="field">
+                <label>Professional Title</label>
+                <input id="title"
+                       value="Web Developer & Data Analyst">
+            </div>
+
+            <div class="grid-2">
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input id="phone"
+                           value="9625760114">
+                </div>
+
+                <div class="field">
+                    <label>Email</label>
+                    <input id="email"
+                           value="rathorabhishek849gmail.com">
+                </div>
+
+            </div>
+
+            <div class="field">
+                <label>Location</label>
+                <input id="location"
+                       value="Greater Noida">
+            </div>
+
+            <div class="field">
+                <label>LinkedIn</label>
+                <input id="linkedin"
+                       value="linkedin.com/in/abhishek-rathor-b03204311">
+            </div>
+
+            <div class="field">
+                <label>GitHub</label>
+                <input id="github"
+                       value="github.com/pride87">
+            </div>
+
+            <div class="field">
+                <label>Portfolio</label>
+                <input id="portfolio"
+                       placeholder="Add later">
+            </div>
+
+        </div>
+
+
+        <!-- ================= SUMMARY ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Professional Summary
+            </div>
+
+            <div class="field">
+
+                <textarea id="summary">B.Tech Computer Science and Engineering student specializing in Data Science with a strong interest in web development, data analysis, and technology-driven problem solving. Experienced in developing academic projects using the MERN stack and building practical solutions through programming and analytical thinking. Eager to apply technical skills in real-world software development and data-driven environments.</textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- ================= EDUCATION ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Education
+            </div>
+
+            <div id="educationList">
+
+                <!-- BTECH -->
+
+                <div class="card education">
+
+                    <div class="field">
+                        <label>Degree</label>
+                        <input class="degree"
+                               value="B.Tech in Computer Science & Engineering">
+                    </div>
+
+                    <div class="field">
+                        <label>Specialization</label>
+                        <input class="specialization"
+                               value="Data Science">
+                    </div>
+
+                    <div class="field">
+                        <label>College</label>
+                        <input class="institution"
+                               value="ABES Engineering College">
+                    </div>
+
+                    <div class="grid-2">
+
+                        <div class="field">
+                            <label>Duration</label>
+                            <input class="date"
+                                   value="2024 - 2028">
+                        </div>
+
+                        <div class="field">
+                            <label>CGPA</label>
+                            <input class="score"
+                                   value="6.7">
+                        </div>
+
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+
+                <!-- CLASS 12 -->
+
+                <div class="card education">
+
+                    <div class="field">
+                        <label>Qualification</label>
+                        <input class="degree"
+                               value="Class XII">
+                    </div>
+
+                    <div class="field">
+                        <label>Board</label>
+                        <input class="specialization"
+                               value="CBSE">
+                    </div>
+
+                    <div class="field">
+                        <label>School</label>
+                        <input class="institution"
+                               value="Arya Kama Public School, Greater Noida">
+                    </div>
+
+                    <div class="grid-2">
+
+                        <div class="field">
+                            <label>Year</label>
+                            <input class="date"
+                                   value="2023">
+                        </div>
+
+                        <div class="field">
+                            <label>Percentage</label>
+                            <input class="score"
+                                   value="67%">
+                        </div>
+
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+
+                <!-- CLASS 10 -->
+
+                <div class="card education">
+
+                    <div class="field">
+                        <label>Qualification</label>
+                        <input class="degree"
+                               value="Class X">
+                    </div>
+
+                    <div class="field">
+                        <label>Board</label>
+                        <input class="specialization"
+                               value="CBSE">
+                    </div>
+
+                    <div class="field">
+                        <label>School</label>
+                        <input class="institution"
+                               value="Arya Kama Public School, Greater Noida">
+                    </div>
+
+                    <div class="grid-2">
+
+                        <div class="field">
+                            <label>Year</label>
+                            <input class="date"
+                                   value="2021">
+                        </div>
+
+                        <div class="field">
+                            <label>Percentage</label>
+                            <input class="score"
+                                   value="64%">
+                        </div>
+
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="add-button"
+                    onclick="addEducation()">
+                + Add Education
+            </button>
+
+        </div>
+
+
+        <!-- ================= EXPERIENCE ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Experience
+            </div>
+
+            <div id="experienceList">
+
+                <div class="card experience">
+
+                    <div class="field">
+                        <label>Role</label>
+                        <input class="exp-role"
+                               value="Fresher">
+                    </div>
+
+                    <div class="field">
+                        <label>Company</label>
+                        <input class="exp-company"
+                               placeholder="Add internship later">
+                    </div>
+
+                    <div class="field">
+                        <label>Duration</label>
+                        <input class="exp-date"
+                               placeholder="Add later">
+                    </div>
+
+                    <div class="field">
+                        <label>Responsibilities / Achievements</label>
+                        <textarea class="exp-description"
+                                  placeholder="Add experience later"></textarea>
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="add-button"
+                    onclick="addExperience()">
+                + Add Experience
+            </button>
+
+        </div>
+
+
+        <!-- ================= PROJECTS ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Projects
+            </div>
+
+            <div id="projectList">
+
+                <!-- CHAT APP -->
+
+                <div class="card project">
+
+                    <div class="field">
+                        <label>Project Name</label>
+                        <input class="project-name"
+                               value="ChatApp">
+                    </div>
+
+                    <div class="field">
+                        <label>Technologies</label>
+                        <input class="project-tech"
+                               value="MERN Stack">
+                    </div>
+
+                    <div class="field">
+                        <label>Description</label>
+                        <textarea class="project-description">Developed a MERN stack-based chat application for online communication and photo sharing. Built the application as a college second-year mini project.</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>GitHub</label>
+                        <input class="project-github"
+                               placeholder="Add GitHub link later">
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+
+                <!-- ACADEMIC PORTAL -->
+
+                <div class="card project">
+
+                    <div class="field">
+                        <label>Project Name</label>
+                        <input class="project-name"
+                               value="College Academic Portal">
+                    </div>
+
+                    <div class="field">
+                        <label>Technologies</label>
+                        <input class="project-tech"
+                               value="MERN Stack">
+                    </div>
+
+                    <div class="field">
+                        <label>Description</label>
+                        <textarea class="project-description">Developed a college academic management portal using the MERN stack to support attendance tracking, assignment management, and centralized academic activities.</textarea>
+                    </div>
+
+                    <div class="field">
+                        <label>GitHub</label>
+                        <input class="project-github"
+                               placeholder="Add GitHub link later">
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="add-button"
+                    onclick="addProject()">
+                + Add Project
+            </button>
+
+        </div>
+
+
+        <!-- ================= LEADERSHIP ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Leadership & Activities
+            </div>
+
+            <div id="activityList">
+
+                <div class="card activity">
+
+                    <div class="field">
+                        <label>Organization / Activity</label>
+                        <input class="activity-name"
+                               placeholder="Add later">
+                    </div>
+
+                    <div class="field">
+                        <label>Role</label>
+                        <input class="activity-role"
+                               placeholder="Add later">
+                    </div>
+
+                    <div class="field">
+                        <label>Contribution</label>
+                        <textarea class="activity-description"
+                                  placeholder="Add later"></textarea>
+                    </div>
+
+                    <button class="remove-button"
+                            onclick="removeCard(this)">
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="add-button"
+                    onclick="addActivity()">
+                + Add Activity
+            </button>
+
+        </div>
+
+
+        <!-- ================= SKILLS ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Skills
+            </div>
+
+            <div class="field">
+                <label>Programming Languages</label>
+                <input id="programming"
+                       value="Java, Python, JavaScript, SQL">
+            </div>
+
+            <div class="field">
+                <label>Web Development</label>
+                <input id="web"
+                       value="HTML, CSS, React.js, Node.js, Express.js">
+            </div>
+
+            <div class="field">
+                <label>Databases</label>
+                <input id="databases"
+                       value="MongoDB, MySQL">
+            </div>
+
+            <div class="field">
+                <label>Data Science / Machine Learning</label>
+                <input id="data"
+                       value="Pandas, NumPy, Matplotlib, Scikit-learn">
+            </div>
+
+            <div class="field">
+                <label>Tools</label>
+                <input id="tools"
+                       value="Git, GitHub, VS Code, Jupyter Notebook">
+            </div>
+
+            <div class="field">
+                <label>Other Skills</label>
+                <input id="other"
+                       value="REST APIs, Data Analysis, Problem Solving">
+            </div>
+
+        </div>
+
+
+        <!-- ================= CERTIFICATIONS ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Certifications
+            </div>
+
+            <div class="field">
+                <textarea id="certifications"
+                          placeholder="Add certifications later. One per line."></textarea>
+            </div>
+
+        </div>
+
+
+        <!-- ================= ACHIEVEMENTS ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Achievements
+            </div>
+
+            <div class="field">
+                <textarea id="achievements"
+                          placeholder="Add achievements later. One per line."></textarea>
+            </div>
+
+        </div>
+
+
+        <!-- ================= LANGUAGES ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Languages
+            </div>
+
+            <div class="field">
+                <input id="languages"
+                       value="English — Professional, Hindi — Native">
+            </div>
+
+        </div>
+
+
+        <!-- ================= TARGET ROLE ================= -->
+
+        <div class="section">
+
+            <div class="section-title">
+                Target Job
+            </div>
+
+            <div class="field">
+                <input id="target"
+                       value="Web Developer / Data Analyst">
+            </div>
+
+        </div>
+
+
+        <button class="generate-button"
+                onclick="updateResume()">
+            Generate Resume
+        </button>
+
+        <button class="print-button"
+                onclick="window.print()">
+            Print / Save as PDF
+        </button>
+
+    </aside>
+
+
+    <!-- =====================================================
+         RESUME
+    ====================================================== -->
+
+    <main class="preview">
+
+        <div class="preview-label">
+            ATS Resume Preview • A4
+        </div>
+
+        <div class="resume">
+
+            <!-- HEADER -->
+
+            <header class="resume-header">
+
+                <div class="name"
+                     id="rName">
+                    ABHISHEK
+                </div>
+
+                <div class="job-title"
+                     id="rTitle">
+                    Web Developer & Data Analyst
+                </div>
+
+                <div class="contact"
+                     id="rContact">
+                </div>
+
+            </header>
+
+
+            <!-- SUMMARY -->
+
+            <section class="resume-section"
+                     id="summarySection">
+
+                <h2>Summary</h2>
+
+                <div class="summary"
+                     id="rSummary">
+                </div>
+
+            </section>
+
+
+            <!-- EDUCATION -->
+
+            <section class="resume-section"
+                     id="educationSection">
+
+                <h2>Education</h2>
+
+                <div id="rEducation">
+                </div>
+
+            </section>
+
+
+            <!-- EXPERIENCE -->
+
+            <section class="resume-section"
+                     id="experienceSection">
+
+                <h2>Experience</h2>
+
+                <div id="rExperience">
+                </div>
+
+            </section>
+
+
+            <!-- PROJECTS -->
+
+            <section class="resume-section"
+                     id="projectsSection">
+
+                <h2>Projects</h2>
+
+                <div id="rProjects">
+                </div>
+
+            </section>
+
+
+            <!-- LEADERSHIP -->
+
+            <section class="resume-section"
+                     id="activitiesSection">
+
+                <h2>Leadership & Activities</h2>
+
+                <div id="rActivities">
+                </div>
+
+            </section>
+
+
+            <!-- SKILLS -->
+
+            <section class="resume-section"
+                     id="skillsSection">
+
+                <h2>Skills</h2>
+
+                <div class="skills">
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Programming:
+                        </span>
+                        <span id="rProgramming"></span>
+                    </div>
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Web Development:
+                        </span>
+                        <span id="rWeb"></span>
+                    </div>
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Databases:
+                        </span>
+                        <span id="rDatabases"></span>
+                    </div>
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Data Science / ML:
+                        </span>
+                        <span id="rData"></span>
+                    </div>
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Tools:
+                        </span>
+                        <span id="rTools"></span>
+                    </div>
+
+                    <div class="skill-row">
+                        <span class="skill-label">
+                            Other:
+                        </span>
+                        <span id="rOther"></span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CERTIFICATIONS -->
+
+            <section class="resume-section hidden"
+                     id="certificationSection">
+
+                <h2>Certifications</h2>
+
+                <div class="item-text"
+                     id="rCertifications">
+                </div>
+
+            </section>
+
+
+            <!-- ACHIEVEMENTS -->
+
+            <section class="resume-section hidden"
+                     id="achievementSection">
+
+                <h2>Achievements</h2>
+
+                <div class="item-text"
+                     id="rAchievements">
+                </div>
+
+            </section>
+
+
+            <!-- LANGUAGES -->
+
+            <section class="resume-section"
+                     id="languageSection">
+
+                <h2>Languages</h2>
+
+                <div class="skills"
+                     id="rLanguages">
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    /* =====================================================
+       BASIC HELPERS
+    ====================================================== */
+
+    function get(id) {
+
+        const element = document.getElementById(id);
+
+        return element
+            ? element.value.trim()
+            : "";
+
+    }
+
+
+    function safe(text) {
+
+        return String(text || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    function list(text) {
+
+        if (!text.trim()) {
+            return "";
+        }
+
+        return `
+            <ul>
+                ${
+                    text
+                    .split("\n")
+                    .map(x => x.trim())
+                    .filter(Boolean)
+                    .map(x => `<li>${safe(x)}</li>`)
+                    .join("")
+                }
+            </ul>
+        `;
+
+    }
+
+
+    function removeCard(button) {
+
+        button.closest(".card").remove();
+
+        updateResume();
+
+    }
+
+
+    /* =====================================================
+       HEADER
+    ====================================================== */
+
+    function updateHeader() {
+
+        document.getElementById("rName").textContent =
+            get("name").toUpperCase();
+
+        document.getElementById("rTitle").textContent =
+            get("title");
+
+        const contact = [];
+
+        if (get("location"))
+            contact.push(get("location"));
+
+        if (get("phone"))
+            contact.push(get("phone"));
+
+        if (get("email"))
+            contact.push(get("email"));
+
+        if (get("linkedin"))
+            contact.push(get("linkedin"));
+
+        if (get("github"))
+            contact.push(get("github"));
+
+        if (get("portfolio"))
+            contact.push(get("portfolio"));
+
+        document.getElementById("rContact").textContent =
+            contact.join(" | ");
+
+    }
+
+
+    /* =====================================================
+       SUMMARY
+    ====================================================== */
+
+    function updateSummary() {
+
+        const summary = get("summary");
+
+        document.getElementById("rSummary").textContent =
+            summary;
+
+        document.getElementById("summarySection")
+            .classList.toggle("hidden", !summary);
+
+    }
+
+
+    /* =====================================================
+       EDUCATION
+    ====================================================== */
+
+    function updateEducation() {
+
+        const cards =
+            document.querySelectorAll(".education");
+
+        let html = "";
+
+        cards.forEach(card => {
+
+            const degree =
+                card.querySelector(".degree")?.value.trim();
+
+            const specialization =
+                card.querySelector(".specialization")?.value.trim();
+
+            const institution =
+                card.querySelector(".institution")?.value.trim();
+
+            const date =
+                card.querySelector(".date")?.value.trim();
+
+            const score =
+                card.querySelector(".score")?.value.trim();
+
+            if (!degree && !institution) {
+                return;
+            }
+
+            html += `
+
+                <div class="resume-item">
+
+                    <div class="item-header">
+
+                        <div class="item-title">
+                            ${safe(degree)}
+                        </div>
+
+                        <div class="item-date">
+                            ${safe(date)}
+                        </div>
+
+                    </div>
+
+                    <div class="item-subtitle">
+
+                        ${safe(institution)}
+
+                        ${
+                            specialization
+                            ? " | " + safe(specialization)
+                            : ""
+                        }
+
+                        ${
+                            score
+                            ? " | " + safe(score)
+                            : ""
+                        }
+
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+        document.getElementById("rEducation").innerHTML =
+            html;
+
+        document.getElementById("educationSection")
+            .classList.toggle("hidden", !html);
+
+    }
+
+
+    /* =====================================================
+       EXPERIENCE
+    ====================================================== */
+
+    function updateExperience() {
+
+        const cards =
+            document.querySelectorAll(".experience");
+
+        let html = "";
+
+        cards.forEach(card => {
+
+            const role =
+                card.querySelector(".exp-role")?.value.trim();
+
+            const company =
+                card.querySelector(".exp-company")?.value.trim();
+
+            const date =
+                card.querySelector(".exp-date")?.value.trim();
+
+            const description =
+                card.querySelector(".exp-description")?.value.trim();
+
+            if (
+                !role &&
+                !company &&
+                !description
+            ) {
+                return;
+            }
+
+            html += `
+
+                <div class="resume-item">
+
+                    <div class="item-header">
+
+                        <div class="item-title">
+                            ${safe(role)}
+                        </div>
+
+                        <div class="item-date">
+                            ${safe(date)}
+                        </div>
+
+                    </div>
+
+                    ${
+                        company
+                        ? `
+                        <div class="item-subtitle">
+                            ${safe(company)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                        description
+                        ? `
+                        <div class="item-text">
+                            ${safe(description)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                </div>
+
+            `;
+
+        });
+
+        document.getElementById("rExperience").innerHTML =
+            html;
+
+        document.getElementById("experienceSection")
+            .classList.toggle("hidden", !html);
+
+    }
+
+
+    /* =====================================================
+       PROJECTS
+    ====================================================== */
+
+    function updateProjects() {
+
+        const cards =
+            document.querySelectorAll(".project");
+
+        let html = "";
+
+        cards.forEach(card => {
+
+            const name =
+                card.querySelector(".project-name")?.value.trim();
+
+            const tech =
+                card.querySelector(".project-tech")?.value.trim();
+
+            const description =
+                card.querySelector(".project-description")
+                    ?.value.trim();
+
+            const github =
+                card.querySelector(".project-github")
+                    ?.value.trim();
+
+            if (!name) {
+                return;
+            }
+
+            html += `
+
+                <div class="resume-item">
+
+                    <div class="item-title">
+                        ${safe(name)}
+                    </div>
+
+                    ${
+                        tech
+                        ? `
+                        <div class="item-subtitle">
+                            ${safe(tech)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                        description
+                        ? `
+                        <div class="item-text">
+                            ${safe(description)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                        github
+                        ? `
+                        <div class="item-text">
+                            GitHub: ${safe(github)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                </div>
+
+            `;
+
+        });
+
+        document.getElementById("rProjects").innerHTML =
+            html;
+
+        document.getElementById("projectsSection")
+            .classList.toggle("hidden", !html);
+
+    }
+
+
+    /* =====================================================
+       ACTIVITIES
+    ====================================================== */
+
+    function updateActivities() {
+
+        const cards =
+            document.querySelectorAll(".activity");
+
+        let html = "";
+
+        cards.forEach(card => {
+
+            const name =
+                card.querySelector(".activity-name")
+                    ?.value.trim();
+
+            const role =
+                card.querySelector(".activity-role")
+                    ?.value.trim();
+
+            const description =
+                card.querySelector(".activity-description")
+                    ?.value.trim();
+
+            if (!name && !role && !description) {
+                return;
+            }
+
+            html += `
+
+                <div class="resume-item">
+
+                    <div class="item-title">
+                        ${safe(name)}
+                    </div>
+
+                    ${
+                        role
+                        ? `
+                        <div class="item-subtitle">
+                            ${safe(role)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                    ${
+                        description
+                        ? `
+                        <div class="item-text">
+                            ${safe(description)}
+                        </div>
+                        `
+                        : ""
+                    }
+
+                </div>
+
+            `;
+
+        });
+
+        document.getElementById("rActivities").innerHTML =
+            html;
+
+        document.getElementById("activitiesSection")
+            .classList.toggle("hidden", !html);
+
+    }
+
+
+    /* =====================================================
+       SKILLS
+    ====================================================== */
+
+    function updateSkills() {
+
+        document.getElementById("rProgramming").textContent =
+            get("programming");
+
+        document.getElementById("rWeb").textContent =
+            get("web");
+
+        document.getElementById("rDatabases").textContent =
+            get("databases");
+
+        document.getElementById("rData").textContent =
+            get("data");
+
+        document.getElementById("rTools").textContent =
+            get("tools");
+
+        document.getElementById("rOther").textContent =
+            get("other");
+
+        const allSkills = [
+            get("programming"),
+            get("web"),
+            get("databases"),
+            get("data"),
+            get("tools"),
+            get("other")
+        ].some(Boolean);
+
+        document.getElementById("skillsSection")
+            .classList.toggle("hidden", !allSkills);
+
+    }
+
+
+    /* =====================================================
+       CERTIFICATIONS
+    ====================================================== */
+
+    function updateCertifications() {
+
+        const text = get("certifications");
+
+        document.getElementById("rCertifications").innerHTML =
+            list(text);
+
+        document.getElementById("certificationSection")
+            .classList.toggle("hidden", !text);
+
+    }
+
+
+    /* =====================================================
+       ACHIEVEMENTS
+    ====================================================== */
+
+    function updateAchievements() {
+
+        const text = get("achievements");
+
+        document.getElementById("rAchievements").innerHTML =
+            list(text);
+
+        document.getElementById("achievementSection")
+            .classList.toggle("hidden", !text);
+
+    }
+
+
+    /* =====================================================
+       LANGUAGES
+    ====================================================== */
+
+    function updateLanguages() {
+
+        const text = get("languages");
+
+        document.getElementById("rLanguages").textContent =
+            text;
+
+        document.getElementById("languageSection")
+            .classList.toggle("hidden", !text);
+
+    }
+
+
+    /* =====================================================
+       MAIN UPDATE
+    ====================================================== */
+
+    function updateResume() {
+
+        updateHeader();
+
+        updateSummary();
+
+        updateEducation();
+
+        updateExperience();
+
+        updateProjects();
+
+        updateActivities();
+
+        updateSkills();
+
+        updateCertifications();
+
+        updateAchievements();
+
+        updateLanguages();
+
+    }
+
+
+    /* =====================================================
+       ADD EDUCATION
+    ====================================================== */
+
+    function addEducation() {
+
+        const container =
+            document.getElementById("educationList");
+
+        const card =
+            document.createElement("div");
+
+        card.className = "card education";
+
+        card.innerHTML = `
+
+            <div class="field">
+                <label>Degree / Qualification</label>
+                <input class="degree"
+                       placeholder="B.Tech / Class XII">
+            </div>
+
+            <div class="field">
+                <label>Specialization / Board</label>
+                <input class="specialization"
+                       placeholder="Data Science / CBSE">
+            </div>
+
+            <div class="field">
+                <label>College / School</label>
+                <input class="institution"
+                       placeholder="Institution">
+            </div>
+
+            <div class="grid-2">
+
+                <div class="field">
+                    <label>Year / Duration</label>
+                    <input class="date"
+                           placeholder="2024 - 2028">
+                </div>
+
+                <div class="field">
+                    <label>CGPA / Percentage</label>
+                    <input class="score"
+                           placeholder="8.5 / 10">
+                </div>
+
+            </div>
+
+            <button class="remove-button"
+                    onclick="removeCard(this)">
+                Remove
+            </button>
+
+        `;
+
+        container.appendChild(card);
+
+    }
+
+
+    /* =====================================================
+       ADD PROJECT
+    ====================================================== */
+
+    function addProject() {
+
+        const container =
+            document.getElementById("projectList");
+
+        const card =
+            document.createElement("div");
+
+        card.className = "card project";
+
+        card.innerHTML = `
+
+            <div class="field">
+                <label>Project Name</label>
+                <input class="project-name"
+                       placeholder="Project Name">
+            </div>
+
+            <div class="field">
+                <label>Technologies</label>
+                <input class="project-tech"
+                       placeholder="MERN / Python / React">
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+                <textarea class="project-description"
+                          placeholder="Describe the project"></textarea>
+            </div>
+
+            <div class="field">
+                <label>GitHub</label>
+                <input class="project-github"
+                       placeholder="GitHub URL">
+            </div>
+
+            <button class="remove-button"
+                    onclick="removeCard(this)">
+                Remove
+            </button>
+
+        `;
+
+        container.appendChild(card);
+
+    }
+
+
+    /* =====================================================
+       ADD EXPERIENCE
+    ====================================================== */
+
+    function addExperience() {
+
+        const container =
+            document.getElementById("experienceList");
+
+        const card =
+            document.createElement("div");
+
+        card.className = "card experience";
+
+        card.innerHTML = `
+
+            <div class="field">
+                <label>Role</label>
+                <input class="exp-role"
+                       placeholder="Software Developer Intern">
+            </div>
+
+            <div class="field">
+                <label>Company</label>
+                <input class="exp-company"
+                       placeholder="Company">
+            </div>
+
+            <div class="field">
+                <label>Duration</label>
+                <input class="exp-date"
+                       placeholder="June 2026 - August 2026">
+            </div>
+
+            <div class="field">
+                <label>Responsibilities / Achievements</label>
+                <textarea class="exp-description"></textarea>
+            </div>
+
+            <button class="remove-button"
+                    onclick="removeCard(this)">
+                Remove
+            </button>
+
+        `;
+
+        container.appendChild(card);
+
+    }
+
+
+    /* =====================================================
+       ADD ACTIVITY
+    ====================================================== */
+
+    function addActivity() {
+
+        const container =
+            document.getElementById("activityList");
+
+        const card =
+            document.createElement("div");
+
+        card.className = "card activity";
+
+        card.innerHTML = `
+
+            <div class="field">
+                <label>Organization / Activity</label>
+                <input class="activity-name"
+                       placeholder="Hackathon / Coding Club">
+            </div>
+
+            <div class="field">
+                <label>Role</label>
+                <input class="activity-role"
+                       placeholder="Participant / Member">
+            </div>
+
+            <div class="field">
+                <label>Contribution</label>
+                <textarea class="activity-description"></textarea>
+            </div>
+
+            <button class="remove-button"
+                    onclick="removeCard(this)">
+                Remove
+            </button>
+
+        `;
+
+        container.appendChild(card);
+
+    }
+
+
+    /* =====================================================
+       LIVE PREVIEW
+    ====================================================== */
+
+    document.addEventListener("input", function () {
+        updateResume();
+    });
+
+
+    /* =====================================================
+       INITIAL LOAD
+    ====================================================== */
+
+    updateResume();
+
+</script>
+
+</body>
+</html>
+```
